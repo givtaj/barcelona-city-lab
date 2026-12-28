@@ -1,11 +1,5 @@
 'use client';
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Crosshair,
   Focus,
@@ -51,6 +45,7 @@ type Props = {
     heading: number,
     pitch: number,
     range: number,
+    animate: boolean,
   ) => void;
 };
 type Snapshot = ReturnType<ShadeEditor['getSnapshot']>;
@@ -691,9 +686,19 @@ function Tools({
         .querySelector<HTMLButtonElement>('button:not(:disabled)')
         ?.focus({ preventScroll: true });
   }, [view]);
-  useEffect(() => {
-    if (slot === 'panel')
-      focus(camera.point, camera.heading, camera.pitch, camera.range);
+  // When 3D starts in a preview, place the camera at the site immediately.
+  // Subsequent viewpoint changes still use the usual camera flight.
+  const initialPreview = useRef(view === 'preview');
+  useLayoutEffect(() => {
+    if (slot !== 'panel') return;
+    focus(
+      camera.point,
+      camera.heading,
+      camera.pitch,
+      camera.range,
+      !initialPreview.current,
+    );
+    initialPreview.current = false;
   }, [slot, focus, camera]);
   if (slot === 'panel')
     return (

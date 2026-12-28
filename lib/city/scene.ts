@@ -271,7 +271,13 @@ export class CityScene {
       animate,
     );
   }
-  flyToModel(point: ModelPoint, heading: number, pitch: number, range: number) {
+  flyToModel(
+    point: ModelPoint,
+    heading: number,
+    pitch: number,
+    range: number,
+    animate = true,
+  ) {
     if (!this.model?.ready) return;
     const target = Matrix4.multiplyByPoint(
       this.model.modelMatrix,
@@ -281,7 +287,7 @@ export class CityScene {
     const { clientWidth, clientHeight } = this.viewer.canvas;
     const aspect = clientWidth / Math.max(1, clientHeight);
     const fit = Math.max(1, 1 / Math.max(0.1, aspect), aspect / 2.15);
-    this.focus(target, { heading, pitch, range: range * fit }, true);
+    this.focus(target, { heading, pitch, range: range * fit }, animate);
   }
   private focus(
     target: Cartesian3,

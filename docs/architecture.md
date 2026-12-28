@@ -35,9 +35,9 @@ renderer dependency. The current import boundaries are checked by `npm test`.
 
 ## Ownership and lifetime
 
-1. The default waterfront opens with both experiences **off**. For a URL with
-   `?view=heatmap`, the city shell enables Shade simulator and opens the
-   all-day bench map. The registry alone never loads an experience.
+1. The default waterfront opens with both experiences **off**. The city shell
+   enables Shade simulator for the three [README views](#readme-views).
+   The registry alone never loads an experience.
 2. Enable lazily imports the entry point. Loaders can use an AbortSignal to
    cancel pending reads on disable, failure or disposal. A generation token
    rejects stale results after re-enable. Mount is synchronous.
@@ -115,20 +115,35 @@ entry and can fail or be cancelled independently. `ShadePlanner` holds the
 decoded survey until disposal. It subtracts the current roofs from a copy of
 the exposure grid, then ranks candidate sites against the same layout. Changing
 the time or search area reuses the loaded records. The walking survey loads
-when the user chooses **Pedestrians**. Switching goals or closing the map
-cancels a pending download. The traffic layer can fail and retry while the
-solar map, benches and playgrounds stay available. The map and GeoJSON export
-use the editor’s metre frame and geographic transform.
+when **Pedestrians** is selected in the app or by a link. Switching goals or
+closing the map cancels a pending download. The traffic layer can fail and
+retry while the solar map, benches and playgrounds stay available. The map
+and GeoJSON export use the editor’s metre frame and geographic transform.
 
-Opening `?view=heatmap` defers Cesium and the city model until the visitor
-enters 3D or turns off the simulator. The same editor keeps the selected site
-and survey when the scene loads. Returning to the map keeps the scene mounted.
-A 3D preview holds a temporary roof
-and temporarily moves the study pin and clock. Back restores the previous
-study. Accepting applies one ordinary editor change. The shortlist and its
-scores are rebuilt when the user next opens the map. See the
+A 3D preview adds a temporary roof and moves the study pin and clock.
+Back restores the previous study. Accepting applies one ordinary editor
+change. The planner recalculates the shortlist and scores when the user
+next opens the map. See the
 [data format and regeneration steps](shade-data.md) and
 [heatmap checks](verification/2026-12-28-shade-heatmap.md).
+
+### README views
+
+The [entry point](../components/city/heatmap-entry.ts) reads `view` on load.
+Unknown values keep the waterfront. Each link starts a fresh editor with the
+same two example roofs at Universitat.
+
+| Query | Initial view |
+| --- | --- |
+| `?view=heatmap` | All-day bench map with Platja de la Barceloneta selected |
+| `?view=pedestrians` | Citywide midday pedestrian map with **Sun × traffic** selected |
+| `?view=passeig-de-gracia` | The midday proposal at 41.38823, 2.17048 in street view with **With canopy** selected at 14:29 |
+
+Both maps defer Cesium and the city model until the visitor enters 3D or
+turns off the simulator. The preview matches the pin in the pedestrian
+shortlist by location and uses the same camera and clock as **Preview in 3D**.
+If the pin drops out of the shortlist, the link opens the midday map.
+Returning to the map keeps the selected site, survey and scene.
 
 ## Adding another experience
 

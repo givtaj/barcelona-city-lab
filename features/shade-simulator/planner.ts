@@ -23,6 +23,7 @@ export type Search = {
   plots: Heatmap['plots'];
 };
 export type MapState = { status: 'loading' | 'error' } | Search;
+export type InitialSearch = { goal: Goal; period: TimeWindow['title'] };
 
 // A failed or cancelled map read never takes down the live 3D editor.
 // Retain the immutable survey only for the lifetime of this experience.
@@ -51,9 +52,16 @@ export class ShadePlanner {
       : undefined;
   }
 
-  async open(roofs: readonly Canopy[]) {
+  async open(roofs: readonly Canopy[], initial?: InitialSearch) {
     this.close();
     this.roofs = roofs;
+    // Apply the requested filters before the first ranking. A retry or a
+    // subsequent visit retains the latest filters chosen in the editor.
+    if (initial) {
+      this.goal = initial.goal;
+      this.period = windows.find((w) => w.title === initial.period)!;
+      this.near = undefined;
+    }
     if (!this.survey) {
       const request = new AbortController();
       this.request = request;

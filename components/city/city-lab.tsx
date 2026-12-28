@@ -32,7 +32,7 @@ import type { ExperienceState, ModelPoint } from '@/lib/experiences/types';
 import { experiences } from '@/features/registry';
 import type { ShadeEditor } from '@/features/shade-simulator';
 import { ExperienceSwitches } from '@/components/experiences/experience-switches';
-import { isHeatmapLink, openLinkedHeatmap } from './heatmap-entry';
+import { linkedView, openLinkedHeatmap } from './heatmap-entry';
 
 const loadShadeTools = () => import('./shade-tools');
 const ShadeTools = lazy(loadShadeTools);
@@ -77,9 +77,9 @@ export default function CityLab() {
     let cancelled = false;
     let scene: CityScene | undefined;
     let stopWatching: (() => void) | undefined;
-    let mapFirst =
-      isHeatmapLink(window.location.search) &&
-      available.some(({ id }) => id === 'shade-simulator');
+    let entry = available.some(({ id }) => id === 'shade-simulator')
+      ? linkedView(window.location.search)
+      : undefined;
     const experienceManager = new ExperienceManager(
       available,
       undefined,
@@ -87,11 +87,14 @@ export default function CityLab() {
         if (cancelled) return;
         const shade = states.find((s) => s.id === 'shade-simulator');
         const editor = shade?.controls as ShadeEditor | undefined;
-        if (mapFirst) {
+        if (entry) {
           if (shade?.status === 'loading')
             setStatus({
-              state: 'heatmap',
-              message: 'Loading the city shade data.',
+              state: 'loading',
+              message:
+                entry === 'passeig-de-gracia'
+                  ? 'Opening the canopy preview on Passeig de Gràcia.'
+                  : 'Opening the shade heatmap.',
             });
           else if (shade?.status === 'error')
             setStatus({
@@ -100,7 +103,12 @@ export default function CityLab() {
                 'The shade data could not load. Check your connection and try again.',
             });
           else if (editor && !stopWatching)
-            stopWatching = openLinkedHeatmap(editor, startCity);
+            stopWatching = openLinkedHeatmap(
+              editor,
+              entry,
+              () => setStatus({ state: 'heatmap', message: 'Shade heatmap' }),
+              startCity,
+            );
           else if (shade?.status === 'off') startCity();
         } else if (editor && initialStudy.current) {
           editor.openAt(initialStudy.current);
@@ -112,7 +120,7 @@ export default function CityLab() {
     manager.current = experienceManager;
 
     function startCity() {
-      mapFirst = false;
+      entry = undefined;
       stopWatching?.();
       stopWatching = undefined;
       setStatus({ state: 'loading', message: 'Opening the 3D environment.' });
@@ -150,7 +158,7 @@ export default function CityLab() {
       }
     }
 
-    if (mapFirst) void experienceManager.setEnabled('shade-simulator', true);
+    if (entry) void experienceManager.setEnabled('shade-simulator', true);
     else void loadScene();
     return () => {
       cancelled = true;
@@ -168,10 +176,16 @@ export default function CityLab() {
   const loading = status.state === 'loading' || mapFirst;
   const studying = mapFirst || view === 'study';
   const focusStudy = useCallback(
-    (target: ModelPoint, heading: number, pitch: number, range: number) => {
+    (
+      target: ModelPoint,
+      heading: number,
+      pitch: number,
+      range: number,
+      animate: boolean,
+    ) => {
       if (!engine.current) return;
       setView('study');
-      engine.current.flyToModel(target, heading, pitch, range);
+      engine.current.flyToModel(target, heading, pitch, range, animate);
     },
     [],
   );

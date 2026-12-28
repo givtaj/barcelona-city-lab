@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import {
-  isHeatmapLink,
+  linkedView,
   openLinkedHeatmap,
 } from '../components/city/heatmap-entry.ts';
 import {
@@ -372,11 +372,13 @@ function createEditor(onSceneReady = (ready) => ready()) {
   };
 }
 
-test('only an explicit heatmap link changes the starting view', () => {
-  assert.ok(isHeatmapLink('?view=heatmap'));
-  assert.ok(isHeatmapLink('?from=readme&view=heatmap'));
+test('only the three README shade views change the waterfront landing', () => {
+  for (const view of ['heatmap', 'pedestrians', 'passeig-de-gracia']) {
+    assert.equal(linkedView('?view=' + view), view);
+    assert.equal(linkedView('?from=readme&view=' + view), view);
+  }
   for (const search of ['', '?view=', '?view=city', '?other=heatmap'])
-    assert.equal(isHeatmapLink(search), false);
+    assert.equal(linkedView(search), undefined);
 });
 
 test('the linked map matches the README without a renderer and keeps the selected site on first preview', async (t) => {
@@ -391,10 +393,12 @@ test('the linked map matches the README without a renderer and keeps the selecte
   });
   const open = t.mock.method(editor, 'openHeatmap');
   const startCity = t.mock.fn();
-  openLinkedHeatmap(editor, startCity);
+  const showMap = t.mock.fn();
+  openLinkedHeatmap(editor, 'heatmap', showMap, startCity);
   assert.equal(read().map.status, 'loading');
   await open.mock.calls[0].result;
   const { map } = read();
+  assert.equal(showMap.mock.callCount(), 1);
   assert.equal(map.status, 'ready');
   assert.equal(map.goal, 'benches');
   assert.equal(map.period, all);
@@ -425,12 +429,145 @@ test('the linked map can switch to the 3D editor during a pending download', (t)
   const fetch = t.mock.method(globalThis, 'fetch', () => new Promise(() => {}));
   const { editor, read } = createEditor(() => {});
   const startCity = t.mock.fn();
-  openLinkedHeatmap(editor, startCity);
+  openLinkedHeatmap(editor, 'heatmap', t.mock.fn(), startCity);
   editor.closeHeatmap();
   assert.equal(startCity.mock.callCount(), 1);
   assert.ok(fetch.mock.calls[0].arguments[1].signal.aborted);
   assert.equal(read().map, undefined);
   editor.dispose();
+});
+
+function startWalkingLink(
+  t,
+  view,
+  traffic = () => new Response(raw('pedestrians')),
+) {
+  const fetch = t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url === './shade/heatmap.bin.gz') return new Response(zip);
+    assert.equal(url, './shade/pedestrians.bin.gz');
+    return traffic();
+  });
+  let attach;
+  const { editor, layer, read } = createEditor((ready) => {
+    attach = ready;
+  });
+  t.after(() => editor.dispose());
+  const map = Promise.withResolvers();
+  const city = Promise.withResolvers();
+  const showMap = t.mock.fn(map.resolve);
+  const startCity = t.mock.fn(city.resolve);
+  const goals = new Set();
+  editor.subscribe(() => {
+    if (read().map?.status === 'ready') goals.add(read().map.goal);
+  });
+  openLinkedHeatmap(editor, view, showMap, startCity);
+  return {
+    editor,
+    layer,
+    read,
+    attach,
+    fetch,
+    goals,
+    showMap,
+    startCity,
+    mapReady: map.promise,
+    sceneRequested: city.promise,
+  };
+}
+
+test('the pedestrian screenshot opens the citywide midday ranking without showing benches or loading 3D', async (t) => {
+  const link = startWalkingLink(t, 'pedestrians');
+  await link.mapReady;
+  const { map, trial } = link.read();
+  assert.deepEqual([...link.goals], ['pedestrians']);
+  assert.equal(map.period, midday);
+  assert.equal(map.near, undefined);
+  assert.ok(map.flow);
+  assert.equal(map.suggestions.length, 5);
+  assert.equal(map.selected, 0);
+  assert.equal(map.suggestions[0].pin.street, 'Passeig de Gràcia');
+  assert.equal(map.suggestions[0].walk.added.toFixed(1), '6.1');
+  assert.equal(trial, undefined);
+  assert.equal(link.startCity.mock.callCount(), 0);
+  link.editor.planner.choose(1);
+  link.editor.previewSite();
+  assert.equal(link.read().trial, map.suggestions[1]);
+  assert.equal(link.startCity.mock.callCount(), 1);
+  assert.equal(link.fetch.mock.callCount(), 2);
+});
+
+test('the canopy link opens the pictured site once, using the normal trial and camera', async (t) => {
+  const link = startWalkingLink(t, 'passeig-de-gracia');
+  await link.sceneRequested;
+  const { editor, read } = link;
+  assert.equal(link.showMap.mock.callCount(), 0);
+  assert.equal(link.layer.groups, undefined);
+  link.attach();
+  const preview = read();
+  assert.equal(preview.trial.pin.street, 'Passeig de Gràcia');
+  assert.ok(distance(preview.pin, atLocation(2.17048, 41.38823)) < 1);
+  assert.equal(preview.minute, 14 * 60 + 29);
+  assert.equal(preview.withTrial, true);
+  assert.equal(preview.heatPeriod, undefined);
+  assert.equal(preview.canUndo, false);
+  assert.equal(preview.map.period, midday);
+  assert.equal(preview.map.goal, 'pedestrians');
+  assert.ok(
+    link.layer.groups.some((g) => g.id === 'roof-' + preview.selected.id),
+  );
+  editor.returnToMap();
+  assert.equal(read().trial, undefined);
+  assert.equal(read().canopies.length, 2);
+  assert.equal(editor.planner.selected, preview.trial);
+  editor.previewSite();
+  assert.deepEqual(read().camera, preview.camera);
+  editor.returnToMap();
+  editor.planner.choose(1);
+  editor.previewSite({ latitude: 41.38, longitude: 2.18 });
+  assert.equal(read().trial, undefined, 'an unmatched pin leaves the map open');
+  assert.equal(read().map.selected, 1);
+  editor.previewSite({ latitude: 41.38823, longitude: 2.17048 });
+  assert.equal(
+    read().trial,
+    preview.trial,
+    'the pin takes precedence over rank',
+  );
+  assert.equal(link.startCity.mock.callCount(), 1);
+  assert.equal(link.fetch.mock.callCount(), 2);
+});
+
+test('the linked preview retries missing traffic data without reloading the sun map', async (t) => {
+  let failed = false;
+  const link = startWalkingLink(t, 'passeig-de-gracia', () => {
+    if (failed) return new Response(raw('pedestrians'));
+    failed = true;
+    return new Response(null, { status: 503 });
+  });
+  await link.mapReady;
+  assert.equal(link.read().map.trafficStatus, 'error');
+  assert.equal(link.startCity.mock.callCount(), 0);
+  link.editor.planner.search(midday);
+  await link.sceneRequested;
+  assert.equal(link.read().trial.pin.street, 'Passeig de Gràcia');
+  assert.equal(link.fetch.mock.callCount(), 3);
+});
+
+test('a different time chosen during a slow download cancels the automatic preview', async (t) => {
+  const pending = Promise.withResolvers();
+  const link = startWalkingLink(t, 'passeig-de-gracia', () => pending.promise);
+  const requested = Promise.withResolvers();
+  link.editor.subscribe(() => {
+    if (link.read().map?.trafficStatus === 'loading') requested.resolve();
+  });
+  await requested.promise;
+  link.editor.planner.search(morning);
+  pending.resolve(new Response(raw('pedestrians')));
+  await link.mapReady;
+  assert.equal(link.read().map.period, morning);
+  link.editor.planner.search(midday);
+  assert.equal(link.read().trial, undefined);
+  assert.equal(link.startCity.mock.callCount(), 0);
+  assert.equal(link.fetch.mock.callCount(), 2);
 });
 
 test('the 3D hours overlay agrees with fresh rays on both sides of the comparison', () => {

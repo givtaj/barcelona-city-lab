@@ -6,7 +6,7 @@ import type {
   ModelRay,
 } from '../../lib/experiences/types.ts';
 import { loadCity, type ShadeCity } from './city.ts';
-import { ShadePlanner } from './planner.ts';
+import { ShadePlanner, type InitialSearch } from './planner.ts';
 import type { Suggestion } from './priorities.ts';
 import {
   behindWall,
@@ -328,12 +328,12 @@ export class ShadeEditor {
     this.refresh();
   }
 
-  openHeatmap() {
+  openHeatmap(initial?: InitialSearch) {
     if (this.disposed || this.trial) return;
     this.stop?.();
     this.stop = undefined;
     this.resetTool();
-    return this.planner.open(this.design.canopies);
+    return this.planner.open(this.design.canopies, initial);
   }
 
   private endTrial() {
@@ -363,9 +363,21 @@ export class ShadeEditor {
 
   // Preview is a temporary view of the same editor. The original design,
   // selection and undo history stay intact until the user accepts a roof.
-  previewSite() {
+  previewSite(at?: { longitude: number; latitude: number }) {
+    if (this.trial || this.design.canopies.length >= limit) return;
+    if (at) {
+      const map = this.planner.state;
+      if (map?.status !== 'ready') return;
+      // Five-decimal coordinates identify the pin to within one metre.
+      const point = atLocation(at.longitude, at.latitude);
+      const index = map.suggestions.findIndex(
+        (s) => distance(s.pin, point) < 1,
+      );
+      if (index < 0) return;
+      if (index !== map.selected) this.planner.choose(index);
+    }
     const site = this.planner.selected;
-    if (!site || this.trial || this.design.canopies.length >= limit) return;
+    if (!site) return;
     const { minute, spot, location, shadeOnly, camera } = this;
     this.trial = {
       site,
