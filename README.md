@@ -1,30 +1,23 @@
 # Barcelona City Lab
 
+**[▶ Play Barcelona City Lab](https://givtaj.github.io/barcelona-city-lab/)** · Free live demo · No installation or sign-in
+
 **If Barcelona had one more shade canopy, where would it help the most people?**
 
 Explore a 3D model of central Barcelona, from the Eixample blocks to the waterfront. Follow boats through Port Vell, design your own canopies, or ask the simulator which busy walks would gain the most shade.
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/waterfront.jpg">
-  <img src="docs/media/barcelona-city-lab.webp" width="960" alt="A flight over La Barceloneta, two canopies at Universitat, the pedestrian heatmap and a before-and-after view of shade on Passeig de Gràcia">
-</picture>
+<a href="https://givtaj.github.io/barcelona-city-lab/" aria-label="Launch the Barcelona City Lab live demo">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/waterfront.jpg">
+    <img src="docs/media/barcelona-city-lab.webp" width="960" alt="Play Barcelona City Lab. Preview the waterfront, canopies at Universitat and the pedestrian shade map.">
+  </picture>
+</a>
 
 [Download the 52-second tour](https://github.com/givtaj/barcelona-city-lab/raw/refs/heads/main/docs/media/barcelona-city-lab.mp4) · [See the pedestrian study](docs/verification/2026-12-28-pedestrians.md) · [Open the Blender gallery](models/renders/)
 
-## Run it locally
-
-Use Node.js 22.19 or later, npm and a browser with WebGL 2. The city model and shade layers ship with the repository. You can run the app without an API key, a database or Blender.
-
-```sh
-git clone https://github.com/givtaj/barcelona-city-lab.git
-cd barcelona-city-lab
-npm ci
-npm run dev
-```
-
-Open the local address printed in the terminal. Both experiences start switched off. You can use them independently or together.
-
 ## Take a walk down Passeig de Gràcia
+
+Open the [live demo](https://givtaj.github.io/barcelona-city-lab/) in a browser with WebGL 2. The 3D model is about 25 MB, so the first visit may take a moment.
 
 1. Turn on **Shade simulator**. Choose **Heatmap → Pedestrians → Midday**.
 2. Compare **Direct sun**, **Foot traffic** and **Sun × traffic**. Pick the first suggested site and select **Preview in 3D**.
@@ -45,6 +38,19 @@ The model estimates **relative foot traffic** from walking routes, building floo
 - **Plan for benches or playgrounds.** Compare extra shade at mapped bench points or the share of a playground newly shaded. [Explore the two rankings](docs/verification/2026-12-28-shade-heatmap.md).
 - **Watch the harbour.** Select **Port Vell**, enable **Living Port Vell** and zoom in. Twelve simulated boats follow three routes between marked berths.
 
+## Run it locally
+
+Use Node.js 22.19 or later, npm and a browser with WebGL 2. The city model and shade layers ship with the repository. You can run the app without an API key, a database or Blender.
+
+```sh
+git clone https://github.com/givtaj/barcelona-city-lab.git
+cd barcelona-city-lab
+npm ci
+npm run dev
+```
+
+Open the local address printed in the terminal. Both experiences start switched off. You can use them independently or together.
+
 ## Build on the city
 
 The viewer uses TypeScript, React, CesiumJS and vinext. It covers about 6.9 × 5.7 km of central Barcelona and the waterfront. The shade study models 15 July 2026 from 09:30 to 19:30 CEST, including 60,426 building parts and 94,637 trees and palms.
@@ -63,7 +69,9 @@ npm run build
 npm start
 ```
 
-`npm start` serves the production build locally through Wrangler. For a change to the model or rankings, include a reproducible location and time in your pull request. For a visual change, a screenshot or short recording helps.
+`npm start` serves the production build locally through Wrangler. The [GitHub Pages workflow](.github/workflows/pages.yml) runs the checks and builds a static version of the same app with `npm run build:pages`. To preview it locally, serve the generated `out/` directory over HTTP.
+
+For a change to the model or rankings, include a reproducible location and time in your pull request. For a visual change, a screenshot or short recording helps.
 
 ## Credits and licensing
 
