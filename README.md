@@ -17,11 +17,13 @@ Explore a 3D model of central Barcelona, from the Eixample blocks to the waterfr
 
 ## A day of sun in Barcelona
 
-Open **Shade simulator → Heatmap → Benches** and select **All day**. Blue marks the shadiest spots and red the sunniest. The five markers rank sites by how much extra shade one canopy would give nearby benches.
+[Open the live heatmap](https://givtaj.github.io/barcelona-city-lab/?view=heatmap) to compare a full day of sunlight across Barcelona. Blue marks the shadiest spots and red the sunniest. The five markers rank sites by how much extra shade one canopy would give nearby benches.
 
-[![Barcelona’s all-day sunlight map, with five suggested canopy sites and Platja de la Barceloneta ranked first](docs/media/barcelona-shade-heatmap.webp)](docs/media/barcelona-shade-heatmap.webp?raw=1)
+[![Open Barcelona’s all-day bench heatmap with five canopy sites and Platja de la Barceloneta ranked first](docs/media/barcelona-shade-heatmap.webp)](https://givtaj.github.io/barcelona-city-lab/?view=heatmap)
 
-At **Platja de la Barceloneta** (1), the model estimates **30 h 55 min** of extra shade across 11 bench points. That averages **2 h 49 min per point**. [Compare the sites by time of day](docs/verification/2026-12-28-shade-heatmap.md#which-site-gets-the-most-additional-shade).
+At **Platja de la Barceloneta** (1), the model estimates **30 h 55 min** of extra shade across 11 bench points. That averages **2 h 49 min per point**. Select a marker and choose **Preview in 3D** to see the proposed canopy.
+
+[Compare the sites by time of day](docs/verification/2026-12-28-shade-heatmap.md#which-site-gets-the-most-additional-shade) · [Full-size screenshot](docs/media/barcelona-shade-heatmap.webp?raw=1)
 
 ## Take a walk down Passeig de Gràcia
 
@@ -57,7 +59,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed in the terminal. Both experiences start switched off. You can use them independently or together.
+Open the local address printed in the terminal for the waterfront, with both experiences switched off. Append `?view=heatmap` to open the all-day bench map directly.
 
 ## Build on the city
 
