@@ -27,18 +27,18 @@ At **Platja de la Barceloneta** (1), the model estimates **30 h 55 min** of extr
 
 ## Take a walk down Passeig de Gràcia
 
-Open the [live demo](https://givtaj.github.io/barcelona-city-lab/) in a browser with WebGL 2. The 3D model is about 25 MB, so the first visit may take a moment.
+Open either screenshot to try that view. The pedestrian map loads without the 3D model. The canopy preview needs WebGL 2 and downloads about 25 MB.
 
-1. Turn on **Shade simulator**. Choose **Heatmap → Pedestrians → Midday**.
-2. Compare **Direct sun**, **Foot traffic** and **Sun × traffic**. Pick the first suggested site and select **Preview in 3D**.
-3. Switch between **Before** and **With canopy**. Follow the white line to see which part of the 10 m walk gains shade. Scrub the clock or use **Sun hours** to compare the full period.
-4. Choose **Add to layout**. Move, rotate or resize the canopy, then reopen the heatmap. The next suggestions take your design into account. **GeoJSON** exports the shortlist for GIS tools.
-
-| Where people walk in the sun | What one canopy changes |
+| [Midday sun and foot traffic](https://givtaj.github.io/barcelona-city-lab/?view=pedestrians) | [Passeig de Gràcia at 14:29](https://givtaj.github.io/barcelona-city-lab/?view=passeig-de-gracia) |
 | --- | --- |
-| [![Midday heatmap of pedestrian demand and direct sunlight](docs/media/priority.png)](docs/media/priority.png) | [![A new shade canopy beside trees on Passeig de Gràcia](docs/media/passeig-de-gracia.png)](docs/media/passeig-de-gracia.png) |
+| [![Open the midday heatmap of pedestrian demand and direct sunlight](docs/media/priority.png)](https://givtaj.github.io/barcelona-city-lab/?view=pedestrians) | [![Preview the proposed canopy beside trees on Passeig de Gràcia in 3D](docs/media/passeig-de-gracia.png)](https://givtaj.github.io/barcelona-city-lab/?view=passeig-de-gracia) |
+| [Full-size map screenshot](docs/media/priority.png?raw=1) | [Full-size 3D screenshot](docs/media/passeig-de-gracia.png?raw=1) |
 
 In the midday example, a 6 × 3 m roof near **Passeig de Gràcia** reduces the estimated distance in direct sun from **9.8 m to 3.8 m** per 10 m walk. Over the full day, the top site shifts to **Rambla de Catalunya**.
+
+1. On the midday map, compare **Direct sun**, **Foot traffic** and **Sun × traffic**. Pick the first suggested site and select **Preview in 3D**.
+2. Switch between **Before** and **With canopy**. Follow the white line to see which part of the 10 m walk gains shade. Scrub the clock or use **Sun hours** to compare the full period.
+3. Choose **Add to layout**. Move, rotate or resize the canopy, then reopen the heatmap. The next suggestions take your design into account. **GeoJSON** exports the shortlist for GIS tools.
 
 The model estimates **relative foot traffic** from walking routes, building floor space, active businesses and transit stops. Four Eixample streets supply a shared hourly pattern. The results can help prioritise a field visit. Actual pedestrian counts, local access and construction feasibility still need checking. [Inspect the assumptions and results](docs/verification/2026-12-28-pedestrians.md).
 
@@ -59,7 +59,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed in the terminal for the waterfront, with both experiences switched off. Append `?view=heatmap` to open the all-day bench map directly.
+Open the local address printed in the terminal for the waterfront. To start from a screenshot, append `?view=heatmap` for the all-day bench map, `?view=pedestrians` for the midday walking map or `?view=passeig-de-gracia` for the 3D canopy preview.
 
 ## Build on the city
 
