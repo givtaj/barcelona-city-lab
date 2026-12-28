@@ -3,6 +3,10 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import {
+  isHeatmapLink,
+  openLinkedHeatmap,
+} from '../components/city/heatmap-entry.ts';
+import {
   decodeCity,
   ShadeCity,
   footprint,
@@ -330,7 +334,7 @@ test('downloaded footprints retain rank, orientation, location and the correct u
   }
 });
 
-function createEditor() {
+function createEditor(onSceneReady = (ready) => ready()) {
   let input;
   const layer = {
     setInput(handle) {
@@ -353,7 +357,11 @@ function createEditor() {
     dispose() {},
   };
   const editor = new ShadeEditor(
-    { createModelLayer: () => layer, onFrame: () => () => {} },
+    {
+      onSceneReady,
+      createModelLayer: () => layer,
+      onFrame: () => () => {},
+    },
     city,
   );
   return {
@@ -363,6 +371,67 @@ function createEditor() {
     key: (key) => input({ type: 'key', key }),
   };
 }
+
+test('only an explicit heatmap link changes the starting view', () => {
+  assert.ok(isHeatmapLink('?view=heatmap'));
+  assert.ok(isHeatmapLink('?from=readme&view=heatmap'));
+  for (const search of ['', '?view=', '?view=city', '?other=heatmap'])
+    assert.equal(isHeatmapLink(search), false);
+});
+
+test('the linked map matches the README without a renderer and keeps the selected site on first preview', async (t) => {
+  const fetch = t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response(zip),
+  );
+  let attach;
+  const { editor, layer, read } = createEditor((ready) => {
+    attach = ready;
+  });
+  const open = t.mock.method(editor, 'openHeatmap');
+  const startCity = t.mock.fn();
+  openLinkedHeatmap(editor, startCity);
+  assert.equal(read().map.status, 'loading');
+  await open.mock.calls[0].result;
+  const { map } = read();
+  assert.equal(map.status, 'ready');
+  assert.equal(map.goal, 'benches');
+  assert.equal(map.period, all);
+  assert.equal(map.near, undefined);
+  assert.equal(map.suggestions.length, 5);
+  assert.equal(map.selected, 0);
+  assert.equal(editor.planner.selected.street, 'Platja de la Barceloneta');
+  assert.equal(editor.planner.selected.points, 11);
+  assert.equal(editor.planner.selected.gain, 1855);
+
+  editor.planner.choose(1);
+  assert.equal(startCity.mock.callCount(), 0);
+  assert.equal(layer.groups, undefined);
+  editor.previewSite();
+  assert.equal(startCity.mock.callCount(), 1);
+  attach();
+  assert.equal(read().trial.street, 'Carrer de Josep Pla');
+  assert.ok(layer.groups.some((g) => g.id === 'roof-' + read().selected.id));
+  editor.returnToMap();
+  assert.equal(read().map.selected, 1);
+  editor.closeHeatmap();
+  assert.equal(startCity.mock.callCount(), 1);
+  assert.equal(fetch.mock.callCount(), 1);
+  editor.dispose();
+});
+
+test('the linked map can switch to the 3D editor during a pending download', (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', () => new Promise(() => {}));
+  const { editor, read } = createEditor(() => {});
+  const startCity = t.mock.fn();
+  openLinkedHeatmap(editor, startCity);
+  editor.closeHeatmap();
+  assert.equal(startCity.mock.callCount(), 1);
+  assert.ok(fetch.mock.calls[0].arguments[1].signal.aborted);
+  assert.equal(read().map, undefined);
+  editor.dispose();
+});
 
 test('the 3D hours overlay agrees with fresh rays on both sides of the comparison', () => {
   const site = recommend(survey, city, [], midday, undefined, 'playgrounds')[0];

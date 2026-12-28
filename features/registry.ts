@@ -1,6 +1,6 @@
 import type { ExperienceDefinition } from '../lib/experiences/types';
 
-/** Availability is explicit. Runtime activation always starts off. */
+/** The city shell requests activation. Registration alone loads no code. */
 export const experiences: readonly ExperienceDefinition[] = [
   {
     id: 'living-port-vell',

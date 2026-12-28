@@ -31,7 +31,10 @@ function harness(city = new ShadeCity()) {
     },
     dispose() {},
   };
-  const editor = mount({ createModelLayer: () => layer }, city).controls;
+  const editor = mount(
+    { onSceneReady: (ready) => ready(), createModelLayer: () => layer },
+    city,
+  ).controls;
   function send(type, u = 0, v = 0, extra = {}) {
     return input({
       type,

@@ -103,7 +103,7 @@ export class ShadeEditor {
     };
   };
   private context: ExperienceContext;
-  private layer: ModelLayer;
+  private layer?: ModelLayer;
   private listeners = new Set<() => void>();
   private design = example('staggered');
   private past: Design[] = [];
@@ -135,17 +135,19 @@ export class ShadeEditor {
     this.context = context;
     this.city = city;
     this.planner = new ShadePlanner(city, () => this.refresh());
-    this.layer = context.createModelLayer();
     this.squareBlockers = candidates(city, { u: 4.75, v: 2.25 }, 21);
     this.baseline = day.map((light) =>
       benchBaseline(this.squareBlockers, light),
     );
     this.totals = dailyShade(this.design.canopies, this.target, this.baseline);
     this.spot = studySpot(city, locations[0].point);
-    this.layer.setInput((event) => this.handle(event));
     this.snapshot = this.read();
-    this.render();
-    this.layer.watchView((ray) => this.viewChanged(ray));
+    context.onSceneReady(() => {
+      this.layer = context.createModelLayer();
+      this.layer.setInput((event) => this.handle(event));
+      this.render();
+      this.layer.watchView((ray) => this.viewChanged(ray));
+    });
   }
 
   private viewChanged(ray: ModelRay) {
@@ -222,7 +224,7 @@ export class ShadeEditor {
   };
 
   private render() {
-    if (this.planner.state && !this.trial) return;
+    if (!this.layer || (this.planner.state && !this.trial)) return;
     const { light, coverage, atSquare, study, pin, heatPeriod } = this.snapshot;
     const visible = this.preview
       ? replace(this.design, this.preview)
@@ -685,7 +687,7 @@ export class ShadeEditor {
     this.resetTool();
     this.shadeOnly = false;
     this.mode = mode;
-    this.layer.focusInput();
+    this.layer?.focusInput();
     this.refresh();
   }
 
@@ -846,7 +848,7 @@ export class ShadeEditor {
     this.stop?.();
     this.planner.dispose();
     this.listeners.clear();
-    this.layer.dispose();
+    this.layer?.dispose();
   }
 }
 

@@ -15,12 +15,38 @@ class ResourceScope implements ExperienceContext {
   private frame: number | undefined;
   private previousTime: number | undefined;
   private disposed = false;
-  private services: ExperienceServices;
+  private renderer?: ExperienceServices;
+  private waiting: (() => void)[] = [];
   private onError: (error: unknown) => void;
 
-  constructor(services: ExperienceServices, onError: (error: unknown) => void) {
-    this.services = services;
+  constructor(
+    services: ExperienceServices | undefined,
+    onError: (error: unknown) => void,
+  ) {
+    this.renderer = services;
     this.onError = onError;
+  }
+
+  private get services() {
+    if (!this.renderer) throw new Error('The 3D scene is not ready');
+    return this.renderer;
+  }
+
+  onSceneReady(callback: () => void) {
+    if (this.disposed) return;
+    if (this.renderer) callback();
+    else this.waiting.push(callback);
+  }
+
+  attachScene(services: ExperienceServices) {
+    if (this.disposed || this.renderer) return;
+    this.renderer = services;
+    try {
+      for (const ready of this.waiting) ready();
+    } catch (error) {
+      this.onError(error);
+    }
+    this.waiting.length = 0;
   }
 
   createLayer(): OverlayLayer {
@@ -105,6 +131,7 @@ class ResourceScope implements ExperienceContext {
     if (this.disposed) return;
     this.disposed = true;
     this.stopFrames();
+    this.waiting.length = 0;
     this.callbacks.clear();
     const errors: unknown[] = [];
     for (const layer of this.layers) {
@@ -132,13 +159,13 @@ type Entry = {
 /** Optional experiences never control the lifetime of the base city. */
 export class ExperienceManager {
   private entries = new Map<string, Entry>();
-  private services: ExperienceServices;
+  private services?: ExperienceServices;
   private onChange: (states: readonly ExperienceState[]) => void;
   private disposed = false;
 
   constructor(
     definitions: readonly ExperienceDefinition[],
-    services: ExperienceServices,
+    services: ExperienceServices | undefined,
     onChange: (states: readonly ExperienceState[]) => void,
   ) {
     this.services = services;
@@ -156,6 +183,14 @@ export class ExperienceManager {
 
   get states(): readonly ExperienceState[] {
     return [...this.entries.values()].map(({ state }) => ({ ...state }));
+  }
+
+  /** A 2D entry point can mount before the city has a WebGL renderer. */
+  attachScene(services: ExperienceServices) {
+    if (this.disposed || this.services) return;
+    this.services = services;
+    for (const entry of this.entries.values())
+      entry.scope?.attachScene(services);
   }
 
   async setEnabled(id: string, enabled: boolean): Promise<void> {

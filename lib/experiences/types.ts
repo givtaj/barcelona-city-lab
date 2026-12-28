@@ -89,6 +89,8 @@ export interface ModelLayer {
 }
 
 export interface ExperienceContext {
+  /** Run immediately for a loaded city, or once the 3D scene becomes available. */
+  onSceneReady(callback: () => void): void;
   createLayer(): OverlayLayer;
   createModelLayer(): ModelLayer;
   /** Seconds since the previous frame, capped after background-tab pauses. */

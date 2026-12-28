@@ -30,7 +30,7 @@ export function ExperienceSwitches({
               role="switch"
               aria-checked={enabled}
               aria-label={definition.title}
-              disabled={!ready}
+              disabled={!ready && !enabled}
               onClick={() => onToggle(definition.id, !enabled)}
             >
               <span>{definition.title}</span>

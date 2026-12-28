@@ -35,15 +35,19 @@ renderer dependency. The current import boundaries are checked by `npm test`.
 
 ## Ownership and lifetime
 
-1. Every experience starts **off**, including after a page reload. Listing one
-   in the registry does not import its implementation or create an overlay.
+1. The default waterfront opens with both experiences **off**. For a URL with
+   `?view=heatmap`, the city shell enables Shade simulator and opens the
+   all-day bench map. The registry alone never loads an experience.
 2. Enable lazily imports the entry point. Loaders can use an AbortSignal to
    cancel pending reads on disable, failure or disposal. A generation token
    rejects stale results after re-enable. Mount is synchronous.
 3. The manager supplies `createLayer()` for geographic markers and paths,
    `createModelLayer()` for model-space groups, labels and input, and
-   `onFrame()` for managed animation. The feature cannot access the raw
-   Cesium viewer, base model, global clock, lighting or camera.
+   `onFrame()` for managed animation. An experience that can start in 2D
+   sets up its layers in `onSceneReady()`. This runs immediately if the scene
+   is ready or once it loads. Disabling the experience cancels pending callbacks.
+   The feature cannot access the raw Cesium viewer, base model, global clock,
+   lighting or camera.
 4. A feature uses its own logical time. Frame deltas are capped at 0.1 seconds
    after background pauses. No catch-up burst is attempted.
 5. Disable cancels managed frames and disposes owned layers, including resources
@@ -101,7 +105,8 @@ the editor needs no continuous animation loop.
 The panel saves a single layout to browser storage only on explicit request.
 The feature validates dimensions, positions, mapped obstacles and overlap on restore.
 It also accepts valid roof arrays from the original Universitat save slot.
-There is no automatic activation, network save or edit to the city's assets.
+Restoring a layout requires an explicit action. Designs stay in the browser
+and leave the city's assets unchanged.
 See the [study and verification notes](verification/2026-12-28-shade-simulator.md)
 for the geometry, assumptions and a reproducible experiment.
 
@@ -115,7 +120,10 @@ cancels a pending download. The traffic layer can fail and retry while the
 solar map, benches and playgrounds stay available. The map and GeoJSON export
 use the editor’s metre frame and geographic transform.
 
-The map keeps the Cesium host mounted. A 3D preview holds a temporary roof
+Opening `?view=heatmap` defers Cesium and the city model until the visitor
+enters 3D or turns off the simulator. The same editor keeps the selected site
+and survey when the scene loads. Returning to the map keeps the scene mounted.
+A 3D preview holds a temporary roof
 and temporarily moves the study pin and clock. Back restores the previous
 study. Accepting applies one ordinary editor change. The shortlist and its
 scores are rebuilt when the user next opens the map. See the

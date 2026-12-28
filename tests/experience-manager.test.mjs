@@ -156,6 +156,49 @@ function assertEmpty(services) {
   assert.equal(services.frames.size, 0, 'no animation work may remain');
 }
 
+test('a late scene only attaches to live experiences, once per mount', async () => {
+  const services = fakeServices();
+  const shade = definition('shade', async () => ({
+    mount: (context) => mountShade(context, new ShadeCity()),
+  }));
+  const manager = new ExperienceManager([shade], undefined, () => {});
+  await manager.setEnabled('shade', true);
+  await manager.setEnabled('shade', false);
+  await manager.setEnabled('shade', true);
+  const editor = manager.states[0].controls;
+  assert.equal(services.counts.created, 0);
+  manager.attachScene(services);
+  manager.attachScene(services);
+  assert.equal(manager.states[0].controls, editor);
+  assert.equal(services.counts.created, 1);
+  assert.equal(services.layers.size, 1);
+  manager.dispose();
+  assertEmpty(services);
+});
+
+test('a late scene failure frees partial layers and leaves other experiences available', async () => {
+  const services = fakeServices();
+  const broken = definition('broken', async () => ({
+    mount(context) {
+      context.onSceneReady(() => {
+        context.createModelLayer();
+        throw new Error('Failed to attach');
+      });
+      return { dispose() {} };
+    },
+  }));
+  const healthy = definition('harbor', async () => trackedModule().module);
+  const manager = new ExperienceManager([broken, healthy], undefined, () => {});
+  await manager.setEnabled('broken', true);
+  manager.attachScene(services);
+  assert.equal(status(manager, 'broken'), 'error');
+  assertEmpty(services);
+  await manager.setEnabled('harbor', true);
+  assert.equal(status(manager), 'on');
+  manager.dispose();
+  assertEmpty(services);
+});
+
 test('shade and harbor run independently, release input and only animate when needed', async () => {
   const { manager, services } = harness([
     definition('shade', async () => ({

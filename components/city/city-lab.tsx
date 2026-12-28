@@ -32,11 +32,12 @@ import type { ExperienceState, ModelPoint } from '@/lib/experiences/types';
 import { experiences } from '@/features/registry';
 import type { ShadeEditor } from '@/features/shade-simulator';
 import { ExperienceSwitches } from '@/components/experiences/experience-switches';
+import { isHeatmapLink, openLinkedHeatmap } from './heatmap-entry';
 
 const loadShadeTools = () => import('./shade-tools');
 const ShadeTools = lazy(loadShadeTools);
 // Keep the panel inside the same failure and cancellation boundary as the
-// simulation. Neither chunk is requested until the switch is turned on.
+// simulation. Both chunks load only when the experience is requested.
 const available = experiences.map((definition) =>
   definition.id === 'shade-simulator'
     ? {
@@ -61,7 +62,9 @@ export default function CityLab() {
   const [experienceStates, setExperienceStates] = useState<
     readonly ExperienceState[]
   >([]);
-  const [status, setStatus] = useState<ModelStatus>({
+  const [status, setStatus] = useState<
+    ModelStatus | { state: 'heatmap'; message: string }
+  >({
     state: 'loading',
     message: 'Opening model viewer',
   });
@@ -73,78 +76,102 @@ export default function CityLab() {
   useEffect(() => {
     let cancelled = false;
     let scene: CityScene | undefined;
-    let experienceManager: ExperienceManager | undefined;
-    // Cesium workers resolve URLs from their own scripts. Give them the
-    // absolute asset folder before importing Cesium, including any site prefix.
-    (window as Window & { CESIUM_BASE_URL?: string }).CESIUM_BASE_URL = new URL(
-      './cesium/',
-      document.baseURI,
-    ).href;
-    import('@/lib/city/scene')
-      .then(({ CityScene }) => {
-        if (cancelled || !container.current) return;
-        try {
-          scene = new CityScene(container.current, (next) => {
-            if (!cancelled) {
-              setStatus(next);
-              if (next.state === 'error') {
-                experienceManager?.dispose();
-                setExperienceStates(experienceManager?.states ?? []);
-              }
-            }
-          });
-          engine.current = scene;
-          experienceManager = new ExperienceManager(
-            available,
-            scene.experienceServices,
-            (states) => {
-              if (cancelled) return;
-              if (initialStudy.current) {
-                const editor = states.find((s) => s.id === 'shade-simulator')
-                  ?.controls as ShadeEditor | undefined;
-                if (editor) {
-                  editor.openAt(initialStudy.current);
-                  initialStudy.current = undefined;
-                }
-              }
-              setExperienceStates(states);
-            },
-          );
-          manager.current = experienceManager;
-          setExperienceStates(experienceManager.states);
-        } catch {
-          experienceManager?.dispose();
-          scene?.destroy();
-          setStatus({
-            state: 'error',
-            message:
-              'The 3D renderer could not start. Check browser hardware acceleration.',
-          });
+    let stopWatching: (() => void) | undefined;
+    let mapFirst =
+      isHeatmapLink(window.location.search) &&
+      available.some(({ id }) => id === 'shade-simulator');
+    const experienceManager = new ExperienceManager(
+      available,
+      undefined,
+      (states) => {
+        if (cancelled) return;
+        const shade = states.find((s) => s.id === 'shade-simulator');
+        const editor = shade?.controls as ShadeEditor | undefined;
+        if (mapFirst) {
+          if (shade?.status === 'loading')
+            setStatus({
+              state: 'heatmap',
+              message: 'Loading the city shade data.',
+            });
+          else if (shade?.status === 'error')
+            setStatus({
+              state: 'error',
+              message:
+                'The shade data could not load. Check your connection and try again.',
+            });
+          else if (editor && !stopWatching)
+            stopWatching = openLinkedHeatmap(editor, startCity);
+          else if (shade?.status === 'off') startCity();
+        } else if (editor && initialStudy.current) {
+          editor.openAt(initialStudy.current);
+          initialStudy.current = undefined;
         }
-      })
-      .catch(() => {
-        if (!cancelled)
-          setStatus({
-            state: 'error',
-            message: 'The model viewer could not load.',
-          });
-      });
+        setExperienceStates(states);
+      },
+    );
+    manager.current = experienceManager;
+
+    function startCity() {
+      mapFirst = false;
+      stopWatching?.();
+      stopWatching = undefined;
+      setStatus({ state: 'loading', message: 'Opening the 3D environment.' });
+      void loadScene();
+    }
+
+    async function loadScene() {
+      // Resolve workers against the project path before importing Cesium.
+      (window as Window & { CESIUM_BASE_URL?: string }).CESIUM_BASE_URL =
+        new URL('./cesium/', document.baseURI).href;
+      try {
+        const { CityScene } = await import('@/lib/city/scene');
+        if (cancelled || !container.current) return;
+        scene = new CityScene(container.current, (next) => {
+          if (cancelled) return;
+          if (next.state === 'ready' && scene)
+            experienceManager.attachScene(scene.experienceServices);
+          if (next.state === 'error' || next.state === 'missing') {
+            experienceManager.dispose();
+            setExperienceStates(experienceManager.states);
+          }
+          setStatus(next);
+        });
+        engine.current = scene;
+      } catch {
+        if (cancelled) return;
+        experienceManager.dispose();
+        setExperienceStates(experienceManager.states);
+        scene?.destroy();
+        setStatus({
+          state: 'error',
+          message:
+            'The 3D viewer could not start. Check your connection and browser hardware acceleration.',
+        });
+      }
+    }
+
+    if (mapFirst) void experienceManager.setEnabled('shade-simulator', true);
+    else void loadScene();
     return () => {
       cancelled = true;
-      experienceManager?.dispose();
+      stopWatching?.();
+      experienceManager.dispose();
       scene?.destroy();
       if (engine.current === scene) engine.current = null;
       if (manager.current === experienceManager) manager.current = null;
     };
   }, [loadKey]);
-  const ready = status.state === 'ready';
   const shade = experienceStates.find(({ id }) => id === 'shade-simulator')
     ?.controls as ShadeEditor | undefined;
-  const studying = view === 'study';
+  const mapFirst = status.state === 'heatmap';
+  const ready = status.state === 'ready' || (mapFirst && !!shade);
+  const loading = status.state === 'loading' || mapFirst;
+  const studying = mapFirst || view === 'study';
   const focusStudy = useCallback(
     (target: ModelPoint, heading: number, pitch: number, range: number) => {
+      if (!engine.current) return;
       setView('study');
-      engine.current?.flyToModel(target, heading, pitch, range);
+      engine.current.flyToModel(target, heading, pitch, range);
     },
     [],
   );
@@ -179,11 +206,13 @@ export default function CityLab() {
           </strong>
         </div>
         <span className="model-status">
-          {ready
-            ? 'EXPLORE IN 3D'
-            : status.state === 'loading'
-              ? 'LOADING ENVIRONMENT'
-              : 'VIEWER UNAVAILABLE'}
+          {mapFirst
+            ? 'SHADE HEATMAP'
+            : ready
+              ? 'EXPLORE IN 3D'
+              : status.state === 'loading'
+                ? 'LOADING ENVIRONMENT'
+                : 'VIEWER UNAVAILABLE'}
         </span>
       </header>
       <div className="workspace">
@@ -191,7 +220,7 @@ export default function CityLab() {
           <ExperienceSwitches
             definitions={available}
             states={experienceStates}
-            ready={ready}
+            ready={status.state === 'ready'}
             onToggle={(id, enabled) => {
               if (id === 'shade-simulator') {
                 initialStudy.current =
@@ -202,7 +231,7 @@ export default function CityLab() {
               void manager.current?.setEnabled(id, enabled);
             }}
           />
-          {shade != null && (
+          {ready && shade != null && (
             <Suspense fallback={<p>Opening shade tools…</p>}>
               <ShadeTools controls={shade} slot="panel" focus={focusStudy} />
             </Suspense>
@@ -248,29 +277,36 @@ export default function CityLab() {
             ))}
           </nav>
           <p className="source-note">
-            {ready
-              ? status.message
-              : 'A Blender environment built on Barcelona’s mapped geography.'}
+            {mapFirst
+              ? 'The map shows estimated direct sunlight on 15 July 2026.'
+              : ready
+                ? status.message
+                : 'A Blender environment built on Barcelona’s mapped geography.'}
           </p>
         </aside>
-        <section className="model-stage" aria-label="Barcelona 3D model">
+        <section
+          className="model-stage"
+          aria-label={mapFirst ? 'Barcelona shade map' : 'Barcelona 3D model'}
+        >
           <div ref={container} className="cesium-host" />
           {!ready && (
             <div className="model-message" aria-live="polite">
-              {status.state === 'loading' ? (
+              {loading ? (
                 <LoaderCircle className="spin" size={30} />
               ) : (
                 <Box size={36} />
               )}
               <h1>
-                {status.state === 'missing'
-                  ? 'Model export unavailable'
-                  : status.state === 'error'
-                    ? 'Viewer unavailable'
-                    : 'Opening Barcelona'}
+                {mapFirst
+                  ? 'Opening shade heatmap'
+                  : status.state === 'missing'
+                    ? 'Model export unavailable'
+                    : status.state === 'error'
+                      ? 'Viewer unavailable'
+                      : 'Opening Barcelona'}
               </h1>
               <p>{status.message}</p>
-              {status.state !== 'loading' && (
+              {!loading && (
                 <button className="button" onClick={reloadViewer}>
                   Reload viewer
                 </button>
