@@ -1,0 +1,72 @@
+# Barcelona City Lab
+
+**If Barcelona had one more shade canopy, where would it help the most people?**
+
+Explore a 3D model of central Barcelona, from the Eixample blocks to the waterfront. Follow boats through Port Vell, design your own canopies, or ask the simulator which busy walks would gain the most shade.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/waterfront.jpg">
+  <img src="docs/media/barcelona-city-lab.webp" width="960" alt="A flight over La Barceloneta, two canopies at Universitat, the pedestrian heatmap and a before-and-after view of shade on Passeig de Gràcia">
+</picture>
+
+[Download the 52-second tour](https://github.com/givtaj/barcelona-city-lab/raw/refs/heads/main/docs/media/barcelona-city-lab.mp4) · [See the pedestrian study](docs/verification/2026-12-28-pedestrians.md) · [Open the Blender gallery](models/renders/)
+
+## Run it locally
+
+Use Node.js 22.19 or later, npm and a browser with WebGL 2. The city model and shade layers ship with the repository. You can run the app without an API key, a database or Blender.
+
+```sh
+git clone https://github.com/givtaj/barcelona-city-lab.git
+cd barcelona-city-lab
+npm ci
+npm run dev
+```
+
+Open the local address printed in the terminal. Both experiences start switched off. You can use them independently or together.
+
+## Take a walk down Passeig de Gràcia
+
+1. Turn on **Shade simulator**. Choose **Heatmap → Pedestrians → Midday**.
+2. Compare **Direct sun**, **Foot traffic** and **Sun × traffic**. Pick the first suggested site and select **Preview in 3D**.
+3. Switch between **Before** and **With canopy**. Follow the white line to see which part of the 10 m walk gains shade. Scrub the clock or use **Sun hours** to compare the full period.
+4. Choose **Add to layout**. Move, rotate or resize the canopy, then reopen the heatmap. The next suggestions take your design into account. **GeoJSON** exports the shortlist for GIS tools.
+
+| Where people walk in the sun | What one canopy changes |
+| --- | --- |
+| [![Midday heatmap of pedestrian demand and direct sunlight](docs/media/priority.png)](docs/media/priority.png) | [![A new shade canopy beside trees on Passeig de Gràcia](docs/media/passeig-de-gracia.png)](docs/media/passeig-de-gracia.png) |
+
+In the midday example, a 6 × 3 m roof near **Passeig de Gràcia** reduces the estimated distance in direct sun from **9.8 m to 3.8 m** per 10 m walk. Over the full day, the top site shifts to **Rambla de Catalunya**.
+
+The model estimates **relative foot traffic** from walking routes, building floor space, active businesses and transit stops. Four Eixample streets supply a shared hourly pattern. The results can help prioritise a field visit. Actual pedestrian counts, local access and construction feasibility still need checking. [Inspect the assumptions and results](docs/verification/2026-12-28-pedestrians.md).
+
+## More to try
+
+- **Design a canopy anywhere on open ground in the model.** Pick a point, type coordinates or start at Universitat. Place up to eight roofs, compare shadows from buildings and trees, and save a layout in your browser. [Try a one-metre change](docs/verification/2026-12-28-shade-simulator.md).
+- **Plan for benches or playgrounds.** Compare extra shade at mapped bench points or the share of a playground newly shaded. [Explore the two rankings](docs/verification/2026-12-28-shade-heatmap.md).
+- **Watch the harbour.** Select **Port Vell**, enable **Living Port Vell** and zoom in. Twelve simulated boats follow three routes between marked berths.
+
+## Build on the city
+
+The viewer uses TypeScript, React, CesiumJS and vinext. It covers about 6.9 × 5.7 km of central Barcelona and the waterfront. The shade study models 15 July 2026 from 09:30 to 19:30 CEST, including 60,426 building parts and 94,637 trees and palms.
+
+| To work on | Start here |
+| --- | --- |
+| The viewer or a new experience | [Architecture](docs/architecture.md) · [Experience registry](features/registry.ts) |
+| The sun model, walking network or scoring | [Shade data and rebuild steps](docs/shade-data.md) · [Simulator](features/shade-simulator/) |
+| Geometry, façades and renders | [Build the city](docs/building-the-city.md) · [Blender scene](models/barcelona-phase-one.blend) · [GLB](public/models/barcelona/phase-one.glb) |
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm start
+```
+
+`npm start` serves the production build locally through Wrangler. For a change to the model or rankings, include a reproducible location and time in your pull request. For a visual change, a screenshot or short recording helps.
+
+## Credits and licensing
+
+The original software and documentation use the [MIT license](LICENSE). Original artwork and footage are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The geographic databases and source records have separate terms. See [credits and reuse](NOTICE.md) before redistributing data, renders or exports.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), via [OpenFreeMap](https://openfreemap.org/) and © [OpenMapTiles](https://openmaptiles.org/). Adapted municipal and elevation data © [Ajuntament de Barcelona, Open Data BCN](https://opendata-ajuntament.barcelona.cat/) and [ICGC](https://www.icgc.cat/) under CC BY 4.0. Barcelona City Lab is an independent project.

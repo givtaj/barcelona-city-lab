@@ -1,0 +1,59 @@
+{
+  "name": "barcelona-city-lab",
+  "description": "Explore Barcelona in 3D and test shade designs against buildings, trees and walking routes.",
+  "license": "MIT",
+  "repository": "github:givtaj/barcelona-city-lab",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "dev": "vinext dev",
+    "build": "vinext build",
+    "start": "wrangler dev --config dist/server/wrangler.json",
+    "lint": "oxlint app components lib features scripts tests vite.config.ts",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "format": "oxfmt",
+    "predev": "node scripts/copy-cesium.mjs",
+    "prebuild": "node scripts/copy-cesium.mjs",
+    "typecheck": "tsc --noEmit",
+    "model:fetch": "node scripts/fetch-blender-geodata.mjs",
+    "model:prepare": ".venv-model/bin/python scripts/merge-map-surfaces.py && node scripts/triangulate-map-surfaces.mjs",
+    "model:build": "npm run model:prepare && blender --background --factory-startup --python-exit-code 1 --python scripts/build-barcelona-blender.py",
+    "model:check": "blender --background --python-exit-code 1 --python scripts/check-blender-model.py"
+  },
+  "dependencies": {
+    "@mapbox/vector-tile": "^3.0.0",
+    "cesium": "^1.145.0",
+    "lucide-react": "1.31.0",
+    "pbf": "^5.1.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
+    "vinext": "^1.4.9"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.4",
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/node": "22.19.19",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.2",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "earcut": "^3.0.2",
+    "oxfmt": "0.85.0",
+    "oxlint": "1.76.0",
+    "oxlint-tsgolint": "7.0.2001",
+    "polygon-clipping": "^0.15.7",
+    "typescript": "5.9.3",
+    "vite": "^8.4.6",
+    "wrangler": "^4.176.1"
+  },
+  "type": "module",
+  "overrides": {
+    "satori": {
+      "fflate": "0.7.5"
+    }
+  }
+}

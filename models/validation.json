@@ -1,0 +1,163 @@
+{
+  "detail_stage": "phase-one",
+  "native_reopened": true,
+  "mesh_validation_passed": true,
+  "mesh_objects": 388,
+  "vertices": 5384865,
+  "polygons": 2692934,
+  "max_building_height_m": 185.0,
+  "native_finite_uv_loops": 9513205,
+  "packed_authored_facade_textures": 7,
+  "native_textured_faces_by_atlas": {
+    "Authored facade - Warm cream": 194131,
+    "Authored facade - Whitewashed": 130177,
+    "Authored facade - Honey plaster": 130281,
+    "Authored facade - Rose plaster": 129255,
+    "Authored facade - Terracotta plaster": 65620,
+    "Authored facade - Sage plaster": 67249,
+    "Authored facade - Old stone": 47648
+  },
+  "physical_detail_mesh_collections": {
+    "Facade details": 9,
+    "Balconies": 9,
+    "Rooftop details": 9,
+    "Stylized waterfront details": 31
+  },
+  "physical_detail_counters": {
+    "detailed_windows": 5300,
+    "balconies": 3588,
+    "awnings": 199,
+    "parapets": 235,
+    "roof_terraces": 40,
+    "detailed_building_parts": 65,
+    "waterfront_illustrative_palms": 99,
+    "waterfront_illustrative_park_trees": 207,
+    "waterfront_illustrative_benches": 30,
+    "waterfront_illustrative_promenade_lamps": 30,
+    "waterfront_illustrative_beach_umbrellas": 180,
+    "waterfront_illustrative_beach_loungers": 360,
+    "waterfront_illustrative_lifeguard_huts": 3,
+    "waterfront_illustrative_mooring_bollards": 13,
+    "waterfront_illustrative_environment_total": 922,
+    "east_illustrative_environment_total": 1027,
+    "city_illustrative_environment_total": 169,
+    "waterfront_windows": 2300,
+    "eixample_windows": 900,
+    "gotic_windows": 800,
+    "poblenou_windows": 800,
+    "olimpic_windows": 500
+  },
+  "physical_detail_regions": {
+    "waterfront": {
+      "window_count": 2300,
+      "native_detail_vertices_in_region": 150612
+    },
+    "eixample": {
+      "window_count": 900,
+      "native_detail_vertices_in_region": 59208
+    },
+    "gotic": {
+      "window_count": 800,
+      "native_detail_vertices_in_region": 53712
+    },
+    "poblenou": {
+      "window_count": 800,
+      "native_detail_vertices_in_region": 52840
+    },
+    "olimpic": {
+      "window_count": 500,
+      "native_detail_vertices_in_region": 33420
+    }
+  },
+  "illustrative_boats": 48,
+  "focus_area_checks": {
+    "La Dreta de l\u2019Eixample": {
+      "nearby_source_parts": 4776,
+      "radius_m": 500,
+      "layer": "building"
+    },
+    "El Poblenou": {
+      "nearby_source_parts": 4402,
+      "radius_m": 500,
+      "layer": "building"
+    },
+    "El Barri G\u00f2tic": {
+      "nearby_source_parts": 5248,
+      "radius_m": 400,
+      "layer": "building"
+    },
+    "La Barceloneta": {
+      "nearby_source_parts": 213,
+      "radius_m": 400,
+      "layer": "building"
+    },
+    "Port Vell": {
+      "nearby_source_parts": 7,
+      "radius_m": 500,
+      "layer": "water"
+    },
+    "Port Ol\u00edmpic": {
+      "nearby_source_parts": 8,
+      "radius_m": 500,
+      "layer": "water"
+    },
+    "Barceloneta beach": {
+      "nearby_source_parts": 4,
+      "radius_m": 400,
+      "layer": "landcover"
+    },
+    "Bogatell beach": {
+      "nearby_source_parts": 2,
+      "radius_m": 400,
+      "layer": "landcover"
+    }
+  },
+  "coverage_check_limit": "Feature proximity and detail-presence checks; not a complete boundary, placement, or survey-accuracy audit.",
+  "browser_interaction_tested": false,
+  "visual_quality_assessed": false,
+  "glb_embedded_facade_textures": 7,
+  "glb_textured_primitives": 394,
+  "glb_atlas_payloads_match_native": true,
+  "viewer_georeference": {
+    "viewer_axes": {
+      "up": "Y",
+      "forward": "X"
+    },
+    "cesium_axis_correction_verified": true,
+    "origin_wgs84": [
+      2.184,
+      41.39
+    ],
+    "glb_building_bounds_enu_m": {
+      "min": [
+        -3424.10791015625,
+        -2782.987060546875,
+        -3.799999952316284
+      ],
+      "max": [
+        3507.623046875,
+        2894.306884765625,
+        185.1999969482422
+      ]
+    },
+    "building_primitives_checked": 764,
+    "marina_boats_checked": 48,
+    "max_native_to_viewer_position_error_m": 0.0,
+    "max_distance_to_approved_marina_m": 246.53550184809347
+  },
+  "glb_finite_uv_loops": 12382011,
+  "glb_reimported": true,
+  "glb_mesh_objects": 388,
+  "glb_textured_faces_by_atlas": {
+    "Authored facade - Honey plaster": 260562,
+    "Authored facade - Terracotta plaster": 131240,
+    "Authored facade - Warm cream": 388262,
+    "Authored facade - Sage plaster": 134498,
+    "Authored facade - Rose plaster": 258510,
+    "Authored facade - Whitewashed": 260354,
+    "Authored facade - Old stone": 95296
+  },
+  "glb_reimported_atlas_payloads_match_native": true,
+  "native_blend_sha256": "bf415ead4205e0337f68ff1de980d07c4f8c79adf15704d2d32fd0dd8cab2132",
+  "glb_sha256": "7c61259d51b1f79b6be0c2cf4da242ed455c31f6a578703751f498a7fae85234"
+}

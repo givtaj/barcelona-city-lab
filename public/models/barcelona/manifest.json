@@ -1,0 +1,72 @@
+{
+  "origin": [
+    2.184,
+    41.39
+  ],
+  "model": "/models/barcelona/phase-one.glb",
+  "description": "Stylized Barcelona made in Blender \u00b7 mapped geometry, authored facade details and illustrative waterfront life. Map release 30 Aug 2026; heights approximate, ground flat.",
+  "sourceRelease": "https://tiles.openfreemap.org/planet/20260830_080001_pt/{z}/{x}/{y}.pbf",
+  "extractedAt": "2026-09-05T15:03:12.452Z",
+  "statistics": {
+    "zero_height_parts_skipped": 21,
+    "building_parts": 60426,
+    "water_polygons": 424,
+    "green_polygons": 2751,
+    "sand_polygons": 95,
+    "parapets": 235,
+    "detailed_windows": 5300,
+    "balconies": 3588,
+    "awnings": 199,
+    "detailed_building_parts": 65,
+    "roof_terraces": 40,
+    "waterfront_windows": 2300,
+    "eixample_windows": 900,
+    "gotic_windows": 800,
+    "poblenou_windows": 800,
+    "olimpic_windows": 500,
+    "waterfront_illustrative_palms": 99,
+    "waterfront_illustrative_park_trees": 207,
+    "waterfront_illustrative_promenade_lamps": 30,
+    "waterfront_illustrative_benches": 30,
+    "waterfront_illustrative_beach_umbrellas": 180,
+    "waterfront_illustrative_beach_loungers": 360,
+    "waterfront_illustrative_lifeguard_huts": 3,
+    "waterfront_illustrative_mooring_bollards": 13,
+    "waterfront_illustrative_environment_total": 922,
+    "east_illustrative_palms": 95,
+    "east_illustrative_park_trees": 247,
+    "east_illustrative_promenade_lamps": 11,
+    "east_illustrative_benches": 11,
+    "east_illustrative_beach_umbrellas": 180,
+    "east_illustrative_beach_loungers": 360,
+    "east_illustrative_lifeguard_huts": 3,
+    "east_illustrative_mooring_bollards": 120,
+    "east_illustrative_environment_total": 1027,
+    "city_illustrative_palms": 43,
+    "city_illustrative_park_trees": 126,
+    "city_illustrative_environment_total": 169,
+    "Port Vell_illustrative_boats": 24,
+    "Port Olimpic_illustrative_boats": 24
+  },
+  "fidelity": "Stylized contemporary Barcelona. Mapped footprints and approximate heights; authored facade atlases; illustrative architectural details, vegetation, beach props and boats; flat elevation.",
+  "style": "Stylized contemporary Mediterranean city",
+  "detailStage": "phase-one",
+  "cameraPresets": {
+    "waterfront": {
+      "longitude": 2.189,
+      "latitude": 41.3793,
+      "height": 10,
+      "heading": 322,
+      "pitch": -35,
+      "range": 1392
+    },
+    "close": {
+      "longitude": 2.1882,
+      "latitude": 41.3786,
+      "height": 10,
+      "heading": 47.7,
+      "pitch": -9.2,
+      "range": 90
+    }
+  }
+}
