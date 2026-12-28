@@ -210,8 +210,8 @@ test('optional traffic survey cancels cleanly, retries and follows changed filte
   let requests = 0;
   const planner = new ShadePlanner(city, () => updates.push(planner.state));
   t.mock.method(globalThis, 'fetch', async (url, { signal }) => {
-    if (url === '/shade/heatmap.bin.gz') return new Response(unzip('heatmap'));
-    assert.equal(url, '/shade/pedestrians.bin.gz');
+    if (url === './shade/heatmap.bin.gz') return new Response(unzip('heatmap'));
+    assert.equal(url, './shade/pedestrians.bin.gz');
     requests++;
     return new Promise((resolve) => {
       complete = resolve;

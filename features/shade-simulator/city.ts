@@ -296,7 +296,7 @@ export function decodeCity(surfaces: ArrayBuffer, inventory: ArrayBuffer) {
 }
 
 export async function layer(name: string, signal: AbortSignal) {
-  const response = await fetch('/shade/' + name + '.bin.gz', { signal });
+  const response = await fetch('./shade/' + name + '.bin.gz', { signal });
   if (!response.ok) throw new Error('Missing city layer');
   const bytes = await response.arrayBuffer();
   // Some static hosts already advertise and decode gzip as Content-Encoding.

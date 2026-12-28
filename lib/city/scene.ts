@@ -158,7 +158,7 @@ export class CityScene {
         'Loading the Blender environment. The first load may take a moment.',
     });
     try {
-      const response = await fetch('/models/barcelona/manifest.json', {
+      const response = await fetch('./models/barcelona/manifest.json', {
         cache: 'no-store',
         signal: this.fetchController.signal,
       });
@@ -208,7 +208,8 @@ export class CityScene {
       });
       this.flyToPreset('waterfront', false);
       const next = await Model.fromGltfAsync({
-        url: metadata.model,
+        // The Blender manifest records a path from the app's public folder.
+        url: new URL(metadata.model.replace(/^\/+/, ''), document.baseURI).href,
         modelMatrix,
         // Blender exports local east/north/up as glTF X/-Z/Y. Only undo
         // that Y-up conversion; Cesium's default forward rotation moves the city.

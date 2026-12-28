@@ -74,8 +74,12 @@ export default function CityLab() {
     let cancelled = false;
     let scene: CityScene | undefined;
     let experienceManager: ExperienceManager | undefined;
-    (window as Window & { CESIUM_BASE_URL?: string }).CESIUM_BASE_URL =
-      '/cesium/';
+    // Cesium workers resolve URLs from their own scripts. Give them the
+    // absolute asset folder before importing Cesium, including any site prefix.
+    (window as Window & { CESIUM_BASE_URL?: string }).CESIUM_BASE_URL = new URL(
+      './cesium/',
+      document.baseURI,
+    ).href;
     import('@/lib/city/scene')
       .then(({ CityScene }) => {
         if (cancelled || !container.current) return;

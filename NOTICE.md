@@ -31,4 +31,6 @@ For a public map or a video, a useful credit is **OpenFreeMap · © OpenMapTiles
 
 ## Software
 
+The GitHub Pages build serves [Geist and Geist Mono](https://github.com/vercel/geist-font) locally under the SIL Open Font License 1.1. Both font licenses and the bundled software notices ship alongside the demo.
+
 Dependency versions and declared licenses are in [package-lock.json](package-lock.json). The viewer uses [CesiumJS](https://github.com/CesiumGS/cesium) under Apache-2.0. The build copies Cesium assets from the installed package. Retain its license and third-party notices when distributing a build. The editor uses [Lucide](https://lucide.dev/license) icons. [Blender](https://www.blender.org/) is an external authoring tool.

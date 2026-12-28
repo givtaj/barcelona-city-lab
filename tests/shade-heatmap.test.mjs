@@ -466,7 +466,7 @@ test('a sun hours preview pauses the clock, reuses both fields and leaves no sta
 
 test('map and 3D trial are reversible, applying makes a single undoable edit, and no data is fetched on activation', async (t) => {
   const fetch = t.mock.method(globalThis, 'fetch', async (url) => {
-    assert.equal(url, '/shade/heatmap.bin.gz');
+    assert.equal(url, './shade/heatmap.bin.gz');
     return new Response(zip);
   });
   const { editor, layer, read, key } = createEditor();
