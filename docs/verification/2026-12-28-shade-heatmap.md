@@ -4,6 +4,8 @@ Use **Shade simulator → Heatmap** to compare locations across the exported cit
 
 This walkthrough covers **Benches** and **Playgrounds**. For **Pedestrians**, see the [traffic study](2026-12-28-pedestrians.md).
 
+[![Direct sunlight across Barcelona from 09:30 to 19:30 CEST, with the five top canopy sites for benches](../media/barcelona-shade-heatmap.webp)](../media/barcelona-shade-heatmap.webp?raw=1)
+
 ## Try it
 
 1. Open the viewer and enable **Shade simulator** from the default waterfront view. Keep the two example roofs at Universitat for this comparison.

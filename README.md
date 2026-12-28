@@ -15,6 +15,14 @@ Explore a 3D model of central Barcelona, from the Eixample blocks to the waterfr
 
 [Download the 52-second tour](https://github.com/givtaj/barcelona-city-lab/raw/refs/heads/main/docs/media/barcelona-city-lab.mp4) · [See the pedestrian study](docs/verification/2026-12-28-pedestrians.md) · [Open the Blender gallery](models/renders/)
 
+## A day of sun in Barcelona
+
+Open **Shade simulator → Heatmap → Benches** and select **All day**. Blue marks the shadiest spots and red the sunniest. The five markers rank sites by how much extra shade one canopy would give nearby benches.
+
+[![Barcelona’s all-day sunlight map, with five suggested canopy sites and Platja de la Barceloneta ranked first](docs/media/barcelona-shade-heatmap.webp)](docs/media/barcelona-shade-heatmap.webp?raw=1)
+
+At **Platja de la Barceloneta** (1), the model estimates **30 h 55 min** of extra shade across 11 bench points. That averages **2 h 49 min per point**. [Compare the sites by time of day](docs/verification/2026-12-28-shade-heatmap.md#which-site-gets-the-most-additional-shade).
+
 ## Take a walk down Passeig de Gràcia
 
 Open the [live demo](https://givtaj.github.io/barcelona-city-lab/) in a browser with WebGL 2. The 3D model is about 25 MB, so the first visit may take a moment.
